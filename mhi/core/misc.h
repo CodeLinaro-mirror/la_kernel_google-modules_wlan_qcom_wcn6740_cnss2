@@ -16,7 +16,7 @@
 
 #define MHI_FORCE_WAKE_DELAY_US (100)
 #define MHI_IPC_LOG_PAGES (200)
-#define MAX_RDDM_TABLE_SIZE (7)
+#define MAX_RDDM_TABLE_SIZE (8)
 #define MHI_REG_SIZE (SZ_4K)
 
 /* MHI misc capability registers */
@@ -85,6 +85,16 @@
 			       ##__VA_ARGS__); \
 } while (0)
 
+#if defined(CONFIG_WCN_GOOGLE)
+#define MHI_LOG(fmt, ...) do {	\
+	struct mhi_private *mhi_priv = \
+		dev_get_drvdata(&mhi_cntrl->mhi_dev->dev); \
+	dev_info(dev, "[I][%s] " fmt, __func__, ##__VA_ARGS__); \
+	if (mhi_priv && mhi_priv->log_lvl <= MHI_MSG_LVL_INFO) \
+		ipc_log_string(mhi_priv->log_buf, "[I][%s] " fmt, __func__, \
+			       ##__VA_ARGS__); \
+} while (0)
+#else
 #define MHI_LOG(fmt, ...) do {	\
 	struct mhi_private *mhi_priv = \
 		dev_get_drvdata(&mhi_cntrl->mhi_dev->dev); \
@@ -93,6 +103,7 @@
 		ipc_log_string(mhi_priv->log_buf, "[I][%s] " fmt, __func__, \
 			       ##__VA_ARGS__); \
 } while (0)
+#endif
 
 #define MHI_ERR(fmt, ...) do {	\
 	struct mhi_private *mhi_priv = \

@@ -98,6 +98,15 @@ enum cnss_bus_event_type {
 	BUS_EVENT_INVALID = 0xFFFF,
 };
 
+enum cnss_wfc_mode {
+	CNSS_WFC_MODE_OFF,
+	CNSS_WFC_MODE_ON,
+};
+
+struct cnss_wfc_cfg {
+	enum cnss_wfc_mode mode;
+};
+
 struct cnss_hang_event {
 	void *hang_event_data;
 	u16 hang_event_data_len;
@@ -134,6 +143,7 @@ struct cnss_wlan_driver {
 	struct cnss_wlan_runtime_ops *runtime_ops;
 	const struct pci_device_id *id_table;
 	u32 chip_version;
+	enum cnss_driver_mode (*get_driver_mode)(void);
 };
 
 struct cnss_ce_tgt_pipe_cfg {
@@ -165,6 +175,10 @@ struct cnss_rri_over_ddr_cfg {
 	u32 base_addr_high;
 };
 
+struct cnss_shadow_reg_v3_cfg {
+	u32 addr;
+};
+
 struct cnss_wlan_enable_cfg {
 	u32 num_ce_tgt_cfg;
 	struct cnss_ce_tgt_pipe_cfg *ce_tgt_cfg;
@@ -176,6 +190,8 @@ struct cnss_wlan_enable_cfg {
 	struct cnss_shadow_reg_v2_cfg *shadow_reg_v2_cfg;
 	bool rri_over_ddr_cfg_valid;
 	struct cnss_rri_over_ddr_cfg rri_over_ddr_cfg;
+	u32 num_shadow_reg_v3_cfg;
+	struct cnss_shadow_reg_v3_cfg *shadow_reg_v3_cfg;
 };
 
 enum cnss_driver_mode {
@@ -187,6 +203,7 @@ enum cnss_driver_mode {
 	CNSS_CCPM,
 	CNSS_QVIT,
 	CNSS_CALIBRATION,
+	CNSS_DRIVER_MODE_MAX,
 };
 
 enum cnss_recovery_reason {
@@ -285,4 +302,5 @@ extern int cnss_get_mem_segment_info(enum cnss_remote_mem_type type,
 extern int cnss_get_pci_slot(struct device *dev);
 extern int cnss_pci_get_reg_dump(struct device *dev, uint8_t *buffer,
 				 uint32_t len);
+extern int cnss_set_wfc_mode(struct device *dev, struct cnss_wfc_cfg cfg);
 #endif /* _NET_CNSS2_H */
